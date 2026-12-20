@@ -241,9 +241,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       {children}
       {/* Dynamic Toast popup */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-zinc-900/95 text-white px-5 py-3.5 rounded-2xl shadow-2xl backdrop-blur-md border border-zinc-700/50 animate-in fade-in slide-in-from-bottom-5 duration-200">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-          <p className="text-sm font-medium">{toastMessage}</p>
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#111111] text-white px-5 py-3 rounded-full shadow-2xl shadow-black/20 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <div className="w-2 h-2 rounded-full bg-emerald-400" />
+          <p className="text-xs sm:text-sm font-medium">{toastMessage}</p>
         </div>
       )}
     </StoreContext.Provider>

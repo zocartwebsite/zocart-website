@@ -1,23 +1,11 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import {
-  FolderTree,
-  Plus,
-  Edit2,
-  Trash2,
-  X,
-  Check,
-  Laptop,
-  Shirt,
-  Footprints,
-  Home,
-  Sparkles,
-  Watch,
-} from 'lucide-react'
+import { FolderTree, Plus, Edit2, Trash2, X } from 'lucide-react'
 import { Category, Product } from '@/types'
 import { getCategories, createCategory, updateCategory, deleteCategory } from '@/lib/services/categories'
 import { getProducts } from '@/lib/services/products'
+import { ImageUploadField } from '@/components/admin/image-upload-field'
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([])
@@ -106,51 +94,55 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Category Management
+          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-[#111111] tracking-tight">
+            Manage Categories
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            Organize products into intuitive collections for storefront discovery.
+          <p className="text-xs sm:text-sm text-[#666666] mt-1">
+            Organize products into curated storefront collections.
           </p>
         </div>
 
         <button
           onClick={handleOpenAdd}
-          className="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all hover:scale-105"
+          className="px-5 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>Add New Category</span>
+          <span>Add Category</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {categories.map((cat) => {
           const itemCount = products.filter((p) => p.category_slug === cat.slug).length
 
           return (
             <div
               key={cat.id}
-              className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-4 flex flex-col justify-between"
+              className="rounded-3xl bg-white border border-black/[0.06] overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-[0_12px_30px_rgba(0,0,0,0.06)]"
             >
-              <div className="space-y-3">
+              <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                    <FolderTree className="w-6 h-6" />
+                  <div className="w-14 h-14 rounded-2xl bg-[#F5F5F5] overflow-hidden border border-black/[0.05] flex items-center justify-center text-[#111111] shrink-0">
+                    {cat.image_url ? (
+                      <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <FolderTree className="w-5 h-5" />
+                    )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenEdit(cat)}
-                      className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors"
+                      className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#EAEAEA] text-[#111111] flex items-center justify-center transition-colors"
                       title="Edit Category"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(cat.id)}
-                      className="p-2 rounded-xl bg-zinc-800 hover:bg-rose-950/60 text-zinc-300 hover:text-rose-400 transition-colors"
+                      className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-rose-50 text-[#555555] hover:text-rose-600 flex items-center justify-center transition-colors"
                       title="Delete Category"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -159,18 +151,18 @@ export default function AdminCategoriesPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-lg text-white">{cat.name}</h3>
-                  <p className="text-[11px] font-mono text-zinc-500">/{cat.slug}</p>
+                  <h3 className="font-heading font-bold text-lg text-[#111111]">{cat.name}</h3>
+                  <p className="text-[11px] font-mono text-[#777777]">/{cat.slug}</p>
                 </div>
 
-                <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-[#666666] line-clamp-2 leading-relaxed">
                   {cat.description || 'No description provided.'}
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-zinc-800 flex items-center justify-between text-xs">
-                <span className="text-zinc-500">Products Cataloged</span>
-                <span className="font-bold text-indigo-400 bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-800/60">
+              <div className="px-6 py-4 bg-[#F8F9FA] border-t border-black/[0.05] flex items-center justify-between text-xs">
+                <span className="text-[#666666]">Cataloged Products</span>
+                <span className="font-semibold text-[#111111] bg-white px-3 py-1 rounded-full border border-black/[0.06]">
                   {itemCount} items
                 </span>
               </div>
@@ -179,35 +171,35 @@ export default function AdminCategoriesPage() {
         })}
       </div>
 
-      {/* Add / Edit Category Modal */}
+      {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
             onClick={() => setIsModalOpen(false)}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
           />
 
           <div className="flex min-h-full items-center justify-center p-4">
-            <div className="relative w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-                <h3 className="text-xl font-black text-white">
-                  {editingCategory ? 'Edit Category' : 'Add New Category'}
+            <div className="relative w-full max-w-lg bg-white border border-black/[0.06] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-black/[0.06]">
+                <h3 className="text-xl font-heading font-extrabold text-[#111111]">
+                  {editingCategory ? 'Edit Category' : 'Add Category'}
                 </h3>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="p-2 rounded-xl text-zinc-400 hover:text-white"
+                  className="w-9 h-9 rounded-full hover:bg-[#F5F5F5] flex items-center justify-center text-[#555555]"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
               <form onSubmit={handleSave} className="space-y-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-300">Category Name *</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#111111]">Category Name *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Gaming & PC Accessories"
+                    placeholder="e.g. Gaming & Accessories"
                     value={form.name}
                     onChange={(e) => {
                       const name = e.target.value
@@ -217,55 +209,55 @@ export default function AdminCategoriesPage() {
                         slug: form.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
                       })
                     }}
-                    className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:border-[#111111] focus:bg-white focus:outline-none"
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-300">URL Slug *</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#111111]">URL Slug *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. gaming-pc"
+                    placeholder="e.g. gaming"
                     value={form.slug}
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                    className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-300">Banner Image URL *</label>
-                  <input
-                    type="url"
-                    required
-                    value={form.image_url}
-                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
-                  />
-                </div>
+                <ImageUploadField
+                  label="Category Image"
+                  value={form.image_url}
+                  onChange={(url) => setForm({ ...form, image_url: url })}
+                  aspectClass="aspect-square"
+                  recommendedDimensions="800 × 800 px"
+                  aspectRatioLabel="1:1 square"
+                  maxSizeMB={2}
+                  required
+                />
 
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-300">Description</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#111111]">Description</label>
                   <textarea
                     rows={2}
                     placeholder="Short description for collection preview..."
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                    className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                   />
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-zinc-800">
+                <div className="flex justify-end gap-2.5 pt-4 border-t border-black/[0.06]">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-300"
+                    className="px-5 py-2.5 rounded-full bg-[#F5F5F5] hover:bg-[#EAEAEA] text-xs font-semibold text-[#111111]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg shadow-indigo-600/30"
+                    className="px-6 py-2.5 rounded-full bg-[#111111] hover:bg-black text-xs font-semibold text-white"
                   >
                     {editingCategory ? 'Save Changes' : 'Create Category'}
                   </button>

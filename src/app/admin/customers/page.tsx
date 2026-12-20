@@ -1,20 +1,22 @@
 import React from 'react'
-import { Users, Mail, Phone, MapPin, ShoppingBag, Star, ShieldCheck } from 'lucide-react'
+import { Mail, Phone, MapPin } from 'lucide-react'
 import { getOrders } from '@/lib/services/orders'
 
 export default async function AdminCustomersPage() {
   const orders = await getOrders()
 
-  // Generate unique customers from orders
-  const customerMap = new Map<string, {
-    name: string
-    email: string
-    phone: string
-    city: string
-    ordersCount: number
-    totalSpent: number
-    lastOrderDate: string
-  }>()
+  const customerMap = new Map<
+    string,
+    {
+      name: string
+      email: string
+      phone: string
+      city: string
+      ordersCount: number
+      totalSpent: number
+      lastOrderDate: string
+    }
+  >()
 
   orders.forEach((o) => {
     const existing = customerMap.get(o.customer_email)
@@ -37,62 +39,62 @@ export default async function AdminCustomersPage() {
   const customers = Array.from(customerMap.values())
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-          Customer Directory
+        <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-[#111111] tracking-tight">
+          Customers
         </h1>
-        <p className="text-xs text-zinc-400 mt-1">
-          Registered and guest shoppers who have placed orders on Zocart.
+        <p className="text-xs sm:text-sm text-[#666666] mt-1">
+          Registered and guest shoppers who have placed orders on ZOCART.
         </p>
       </div>
 
-      <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-4">
+      <div className="rounded-3xl bg-white border border-black/[0.06] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-zinc-300">
-            <thead className="bg-zinc-950/60 uppercase text-[10px] font-bold tracking-wider text-zinc-400">
+          <table className="w-full text-left text-xs min-w-[600px]">
+            <thead className="bg-[#F8F9FA] uppercase text-[10px] font-bold tracking-wider text-[#777777] border-b border-black/[0.05]">
               <tr>
-                <th className="py-3 px-4 rounded-l-xl">Customer</th>
-                <th className="py-3 px-4">Contact</th>
-                <th className="py-3 px-4">Location</th>
-                <th className="py-3 px-4">Total Orders</th>
-                <th className="py-3 px-4 rounded-r-xl text-right">Lifetime Spent</th>
+                <th className="py-3.5 px-6">Customer</th>
+                <th className="py-3.5 px-4">Contact</th>
+                <th className="py-3.5 px-4">Location</th>
+                <th className="py-3.5 px-4">Orders</th>
+                <th className="py-3.5 px-6 text-right">Lifetime Spent</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-black/[0.05]">
               {customers.map((cust, idx) => (
-                <tr key={idx} className="hover:bg-zinc-800/50 transition-colors">
-                  <td className="py-3.5 px-4">
+                <tr key={idx} className="hover:bg-[#F8F9FA] transition-colors">
+                  <td className="py-4 px-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center text-xs">
+                      <div className="w-9 h-9 rounded-full bg-[#111111] text-white font-bold flex items-center justify-center text-[11px] shrink-0">
                         {cust.name.substring(0, 2).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-bold text-white">{cust.name}</p>
-                        <p className="text-[10px] text-emerald-400 font-semibold">Verified Shopper</p>
+                        <p className="font-semibold text-[#111111]">{cust.name}</p>
+                        <p className="text-[10px] text-emerald-700 font-semibold">Verified</p>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3.5 px-4">
-                    <p className="text-zinc-300 flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-zinc-500" />
+                  <td className="py-4 px-4">
+                    <p className="text-[#333333] flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-[#888888]" />
                       {cust.email}
                     </p>
-                    <p className="text-zinc-500 text-[10px] flex items-center gap-1.5 mt-0.5">
-                      <Phone className="w-3.5 h-3.5 text-zinc-500" />
+                    <p className="text-[#777777] text-[11px] flex items-center gap-1.5 mt-0.5">
+                      <Phone className="w-3.5 h-3.5 text-[#888888]" />
                       {cust.phone}
                     </p>
                   </td>
-                  <td className="py-3.5 px-4">
-                    <span className="flex items-center gap-1.5 text-zinc-300">
-                      <MapPin className="w-3.5 h-3.5 text-zinc-500" />
+                  <td className="py-4 px-4">
+                    <span className="flex items-center gap-1.5 text-[#444444]">
+                      <MapPin className="w-3.5 h-3.5 text-[#888888]" />
                       {cust.city}, India
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 font-bold text-white">
+                  <td className="py-4 px-4 font-semibold text-[#111111]">
                     {cust.ordersCount} order(s)
                   </td>
-                  <td className="py-3.5 px-4 text-right font-black text-indigo-400 text-sm">
+                  <td className="py-4 px-6 text-right font-extrabold text-[#111111] text-sm">
                     ₹{cust.totalSpent.toLocaleString('en-IN')}
                   </td>
                 </tr>

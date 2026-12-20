@@ -1,22 +1,11 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import {
-  Package,
-  Plus,
-  Search,
-  Trash2,
-  Edit2,
-  X,
-  Check,
-  Upload,
-  AlertCircle,
-  ExternalLink,
-  Flame,
-} from 'lucide-react'
+import { Plus, Search, Trash2, Edit2, X } from 'lucide-react'
 import { Product, Category } from '@/types'
 import { getProducts, createProduct, updateProduct, deleteProduct } from '@/lib/services/products'
 import { getCategories } from '@/lib/services/categories'
+import { ImageUploadField } from '@/components/admin/image-upload-field'
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([])
@@ -25,7 +14,6 @@ export default function AdminProductsPage() {
   const [selectedCat, setSelectedCat] = useState('all')
   const [isLoading, setIsLoading] = useState(true)
 
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [form, setForm] = useState({
@@ -150,178 +138,199 @@ export default function AdminProductsPage() {
   })
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Product Management
+          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-[#111111] tracking-tight">
+            Manage Products
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            Create, edit, manage inventory stocks, and set pricing.
+          <p className="text-xs sm:text-sm text-[#666666] mt-1">
+            Create, edit, update stock, and manage product pricing.
           </p>
         </div>
 
         <button
           onClick={handleOpenAdd}
-          className="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all hover:scale-105"
+          className="px-5 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>Add New Product</span>
+          <span>Add Product</span>
         </button>
       </div>
 
-      {/* Filter & Search Toolbar */}
-      <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Search & Filter */}
+      <div className="p-4 rounded-3xl bg-white border border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:max-w-sm">
+          <Search className="w-4 h-4 text-[#777777] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search products by title, SKU..."
+            placeholder="Search by title or SKU..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-zinc-800 text-xs rounded-xl text-white placeholder:text-zinc-500 border border-transparent focus:border-indigo-500 focus:outline-none"
+            className="w-full pl-10 pr-4 py-2 bg-[#F5F5F5] text-xs rounded-full text-[#111111] placeholder:text-[#888888] border border-transparent focus:border-[#111111]/20 focus:bg-white focus:outline-none"
           />
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <select
-            value={selectedCat}
-            onChange={(e) => setSelectedCat(e.target.value)}
-            className="w-full sm:w-auto px-4 py-2 bg-zinc-800 text-xs font-bold text-zinc-300 rounded-xl border border-zinc-700 focus:outline-none"
-          >
-            <option value="all">All Categories ({products.length})</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          value={selectedCat}
+          onChange={(e) => setSelectedCat(e.target.value)}
+          className="w-full sm:w-auto px-4 py-2 bg-[#F5F5F5] text-xs font-semibold text-[#111111] rounded-full border border-transparent focus:outline-none"
+        >
+          <option value="all">All Categories ({products.length})</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* Product Table */}
-      <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-4">
+      {/* Table */}
+      <div className="rounded-3xl bg-white border border-black/[0.06] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-zinc-300">
-            <thead className="bg-zinc-950/60 uppercase text-[10px] font-bold tracking-wider text-zinc-400">
+          <table className="w-full text-left text-xs min-w-[640px]">
+            <thead className="bg-[#F8F9FA] uppercase text-[10px] font-bold tracking-wider text-[#777777] border-b border-black/[0.05]">
               <tr>
-                <th className="py-3 px-4 rounded-l-xl">Product</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Price</th>
-                <th className="py-3 px-4">Stock</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 rounded-r-xl text-right">Actions</th>
+                <th className="py-3.5 px-6">Product</th>
+                <th className="py-3.5 px-4">Category</th>
+                <th className="py-3.5 px-4">Price</th>
+                <th className="py-3.5 px-4">Stock</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
-              {filtered.map((product) => (
-                <tr key={product.id} className="hover:bg-zinc-800/50 transition-colors">
-                  <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={product.thumbnail}
-                        alt={product.title}
-                        className="w-12 h-12 rounded-xl object-cover border border-zinc-800 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-bold text-white truncate max-w-xs">{product.title}</p>
-                        <p className="text-[10px] text-zinc-500 font-mono">SKU: {product.sku || 'N/A'}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 capitalize">{product.category_slug}</td>
-                  <td className="py-3.5 px-4 font-bold text-white">
-                    ₹{product.price.toLocaleString('en-IN')}
-                    {product.original_price && (
-                      <span className="block text-[10px] text-zinc-500 line-through">
-                        ₹{product.original_price.toLocaleString('en-IN')}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className={`font-bold ${product.stock <= 15 ? 'text-rose-400' : 'text-zinc-200'}`}>
-                      {product.stock} units
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    {product.stock > 0 ? (
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        Active
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                        Out of stock
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => handleOpenEdit(product)}
-                        className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors"
-                        title="Edit Product"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(product.id)}
-                        className="p-2 rounded-xl bg-zinc-800 hover:bg-rose-950/60 text-zinc-300 hover:text-rose-400 transition-colors"
-                        title="Delete Product"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+            <tbody className="divide-y divide-black/[0.05]">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-[#777777]">
+                    Loading products...
                   </td>
                 </tr>
-              ))}
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-[#777777]">
+                    No products match your search.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((product) => (
+                  <tr key={product.id} className="hover:bg-[#F8F9FA] transition-colors">
+                    <td className="py-3.5 px-6">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={product.thumbnail}
+                          alt={product.title}
+                          className="w-11 h-11 rounded-2xl object-cover bg-[#F5F5F5] shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[#111111] truncate max-w-xs">
+                            {product.title}
+                          </p>
+                          <p className="text-[10px] text-[#777777] font-mono">
+                            {product.sku || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 capitalize text-[#555555]">
+                      {product.category_slug?.replace('-', ' ')}
+                    </td>
+                    <td className="py-3.5 px-4 font-bold text-[#111111]">
+                      ₹{product.price.toLocaleString('en-IN')}
+                      {product.original_price && (
+                        <span className="block text-[10px] font-normal text-[#888888] line-through">
+                          ₹{product.original_price.toLocaleString('en-IN')}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`font-semibold ${product.stock <= 15 ? 'text-amber-700' : 'text-[#333333]'
+                          }`}
+                      >
+                        {product.stock} units
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      {product.stock > 0 ? (
+                        <span className="px-3 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Active
+                        </span>
+                      ) : (
+                        <span className="px-3 py-1 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                          Out of stock
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-6 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => handleOpenEdit(product)}
+                          className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#EAEAEA] text-[#111111] flex items-center justify-center transition-colors"
+                          title="Edit Product"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(product.id)}
+                          className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-rose-50 text-[#555555] hover:text-rose-600 flex items-center justify-center transition-colors"
+                          title="Delete Product"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Add / Edit Product Modal */}
+      {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
             onClick={() => setIsModalOpen(false)}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
           />
 
           <div className="flex min-h-full items-center justify-center p-4">
-            <div className="relative w-full max-w-2xl bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-                <h3 className="text-xl font-black text-white">
+            <div className="relative w-full max-w-2xl bg-white border border-black/[0.06] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-black/[0.06]">
+                <h3 className="text-xl font-heading font-extrabold text-[#111111]">
                   {editingProduct ? 'Edit Product' : 'Add New Product'}
                 </h3>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="p-2 rounded-xl text-zinc-400 hover:text-white"
+                  className="w-9 h-9 rounded-full hover:bg-[#F5F5F5] flex items-center justify-center text-[#555555]"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
               <form onSubmit={handleSave} className="space-y-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-300">Product Title *</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#111111]">Product Title *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Apex Wireless Noise Cancelling Headphones"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:border-[#111111] focus:bg-white focus:outline-none"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-zinc-300">Category *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-[#111111]">Category *</label>
                     <select
                       value={form.category_slug}
                       onChange={(e) => setForm({ ...form, category_slug: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.slug}>
@@ -331,105 +340,106 @@ export default function AdminProductsPage() {
                     </select>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-zinc-300">SKU Code</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-[#111111]">SKU Code</label>
                     <input
                       type="text"
                       value={form.sku}
                       onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-zinc-300">Selling Price (₹) *</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-[#111111]">Selling Price (₹) *</label>
                     <input
                       type="number"
                       required
                       placeholder="12999"
                       value={form.price}
                       onChange={(e) => setForm({ ...form, price: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-zinc-300">Original Price (₹)</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-[#111111]">Original Price (₹)</label>
                     <input
                       type="number"
                       placeholder="18999"
                       value={form.original_price}
                       onChange={(e) => setForm({ ...form, original_price: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-zinc-300">Stock Inventory</label>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <label className="text-xs font-semibold text-[#111111]">Stock Inventory</label>
                     <input
                       type="number"
                       value={form.stock}
                       onChange={(e) => setForm({ ...form, stock: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-zinc-300">Thumbnail Image URL *</label>
-                    <input
-                      type="url"
-                      required
-                      value={form.thumbnail}
-                      onChange={(e) => setForm({ ...form, thumbnail: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-300">Description</label>
+                <ImageUploadField
+                  label="Product Image"
+                  value={form.thumbnail}
+                  onChange={(url) => setForm({ ...form, thumbnail: url })}
+                  aspectClass="aspect-square"
+                  recommendedDimensions="1000 × 1000 px"
+                  aspectRatioLabel="1:1 square"
+                  maxSizeMB={2}
+                  required
+                  helperNote="Use clean neutral or white background for best storefront look."
+                />
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#111111]">Description</label>
                   <textarea
                     rows={3}
-                    placeholder="Product specifications, craftsmanship details..."
+                    placeholder="Product specifications, materials, and details..."
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-800 rounded-xl text-xs text-white border border-zinc-700 focus:outline-none"
+                    className="w-full px-4 py-2.5 bg-[#F8F9FA] rounded-2xl text-xs text-[#111111] border border-black/[0.08] focus:outline-none"
                   />
                 </div>
 
-                <div className="flex items-center gap-6 pt-2">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                <div className="flex flex-wrap items-center gap-6 pt-1">
+                  <label className="flex items-center gap-2 text-xs font-medium text-[#111111] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.is_featured}
                       onChange={(e) => setForm({ ...form, is_featured: e.target.checked })}
-                      className="rounded accent-indigo-600"
+                      className="rounded accent-[#111111]"
                     />
                     <span>Featured on Home</span>
                   </label>
 
-                  <label className="flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-medium text-[#111111] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.is_trending}
                       onChange={(e) => setForm({ ...form, is_trending: e.target.checked })}
-                      className="rounded accent-indigo-600"
+                      className="rounded accent-[#111111]"
                     />
-                    <span>Mark as Trending Hot Deal</span>
+                    <span>Trending</span>
                   </label>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-zinc-800">
+                <div className="flex justify-end gap-2.5 pt-4 border-t border-black/[0.06]">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-300"
+                    className="px-5 py-2.5 rounded-full bg-[#F5F5F5] hover:bg-[#EAEAEA] text-xs font-semibold text-[#111111]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg shadow-indigo-600/30"
+                    className="px-6 py-2.5 rounded-full bg-[#111111] hover:bg-black text-xs font-semibold text-white"
                   >
                     {editingProduct ? 'Save Changes' : 'Create Product'}
                   </button>

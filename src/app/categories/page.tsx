@@ -1,6 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
-import { ChevronRight, ArrowRight, Sparkles } from 'lucide-react'
+import { ChevronRight, ArrowUpRight } from 'lucide-react'
 import { getCategories } from '@/lib/services/categories'
 import { getProducts } from '@/lib/services/products'
 
@@ -12,27 +12,25 @@ export default async function CategoriesPage() {
 
   return (
     <div className="space-y-10 pb-16">
-      {/* Breadcrumb & Header */}
       <div className="space-y-2">
-        <div className="flex items-center gap-2 text-xs text-zinc-500 font-medium">
-          <Link href="/" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#777777] font-medium">
+          <Link href="/" className="hover:text-[#111111] transition-colors">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-zinc-900 dark:text-white font-semibold">Categories</span>
+          <span className="text-[#111111] font-semibold">Categories</span>
         </div>
 
         <div className="pt-2">
-          <h1 className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">
-            All Product Categories
+          <h1 className="text-3xl sm:text-4xl font-heading font-extrabold text-[#111111] tracking-tight">
+            Browse Categories
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-            Browse our handpicked collections across tech, fashion, sneakers, and lifestyle.
+          <p className="text-sm text-[#666666] mt-1">
+            Explore curated collections across electronics, fashion, footwear, home, and beauty.
           </p>
         </div>
       </div>
 
-      {/* Categories Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {categories.map((category) => {
           const categoryProductsCount = products.filter(
@@ -43,34 +41,36 @@ export default async function CategoriesPage() {
             <Link
               key={category.id}
               href={`/categories/${category.slug}`}
-              className="group relative flex flex-col rounded-3xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm hover:shadow-2xl hover:border-indigo-500/40 transition-all duration-300"
+              className="group flex flex-col rounded-3xl overflow-hidden bg-white border border-black/[0.06] transition-all duration-300 hover:shadow-[0_18px_40px_rgba(0,0,0,0.07)] hover:-translate-y-1"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F5F5F5]">
                 <img
                   src={category.image_url}
                   alt={category.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-                    {categoryProductsCount || 12}+ Items Available
+                <div className="absolute top-4 left-4">
+                  <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[11px] font-semibold text-[#111111]">
+                    {categoryProductsCount || category.item_count || 12}+ items
                   </span>
-                  <h2 className="text-xl font-black group-hover:text-indigo-300 transition-colors">
-                    {category.name}
-                  </h2>
+                </div>
+                <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-[#111111] transition-colors group-hover:bg-[#111111] group-hover:text-white">
+                  <ArrowUpRight className="w-4 h-4" />
                 </div>
               </div>
 
-              <div className="p-5 flex-1 flex flex-col justify-between">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
-                  {category.description || 'Explore premium items curated with authenticity and quality.'}
-                </p>
-
-                <div className="pt-4 mt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                  <span>Browse Collection</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                <div className="space-y-1.5">
+                  <h2 className="text-lg font-heading font-bold text-[#111111]">
+                    {category.name}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#666666] line-clamp-2 leading-relaxed">
+                    {category.description || 'Explore curated items built with timeless design and quality.'}
+                  </p>
                 </div>
+                <span className="inline-flex items-center justify-center w-full py-2.5 rounded-full bg-[#F5F5F5] group-hover:bg-[#111111] text-[#111111] group-hover:text-white text-xs font-semibold transition-colors">
+                  Explore collection
+                </span>
               </div>
             </Link>
           )

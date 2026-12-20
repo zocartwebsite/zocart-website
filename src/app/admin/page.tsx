@@ -8,14 +8,12 @@ import {
   AlertTriangle,
   Plus,
   ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Clock,
-  Truck,
+  Calendar,
 } from 'lucide-react'
 import { getProducts } from '@/lib/services/products'
 import { getCategories } from '@/lib/services/categories'
 import { getOrders } from '@/lib/services/orders'
+import { AnalyticsCharts } from '@/components/admin/analytics-charts'
 
 export default async function AdminDashboardPage() {
   const [products, categories, orders] = await Promise.all([
@@ -25,267 +23,260 @@ export default async function AdminDashboardPage() {
   ])
 
   const totalRevenue = orders.reduce((sum, ord) => sum + ord.total_amount, 0)
+  const currentMonth = new Date().getMonth()
+  const currentYear = new Date().getFullYear()
+  const thisMonthOrders = orders.filter((o) => {
+    const d = new Date(o.created_at)
+    return d.getMonth() === currentMonth && d.getFullYear() === currentYear
+  })
+  const thisMonthSales =
+    thisMonthOrders.length > 0
+      ? thisMonthOrders.reduce((s, o) => s + o.total_amount, 0)
+      : totalRevenue
+  const activeCustomers = new Set(orders.map((o) => o.customer_email)).size
   const lowStockProducts = products.filter((p) => p.stock <= 20)
   const pendingOrders = orders.filter((o) => o.status === 'pending' || o.status === 'processing')
 
+  const statusBadge: Record<string, string> = {
+    delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    processing: 'bg-amber-50 text-amber-700 border-amber-200',
+    pending: 'bg-[#F5F5F5] text-[#444444] border-black/[0.08]',
+    shipped: 'bg-sky-50 text-sky-700 border-sky-200',
+    cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
+  }
+
   return (
-    <div className="space-y-8">
-      {/* Title & Quick Add actions */}
+    <div className="space-y-6 sm:space-y-8 min-w-0">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Executive Store Overview
+          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-[#111111]">
+            Store Analytics &amp; Overview
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            Real-time performance metrics, sales telemetry, and catalog overview.
+          <p className="text-xs sm:text-sm text-[#666666] mt-1">
+            Real-time revenue, orders, customer activity, and inventory alerts.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/admin/categories"
-            className="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white transition-colors"
+            className="px-4 py-2.5 rounded-full bg-white hover:bg-[#F5F5F5] border border-black/[0.08] text-xs font-semibold text-[#111111] transition-colors"
           >
-            + Add Category
+            + Category
           </Link>
           <Link
             href="/admin/products"
-            className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-1.5 transition-all"
+            className="px-5 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Product</span>
           </Link>
         </div>
       </div>
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
-        {/* Total Revenue */}
-        <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-3 relative overflow-hidden group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Total Sales</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+      {/* 5 Amazon-Style KPI Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="p-5 rounded-3xl bg-white border border-black/[0.06] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#666666]">Total Revenue</span>
+            <div className="w-8 h-8 rounded-full bg-[#F5F5F5] flex items-center justify-center text-[#111111] shrink-0">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white">
+            <h2 className="text-2xl font-heading font-extrabold text-[#111111] truncate">
               ₹{totalRevenue.toLocaleString('en-IN')}
             </h2>
-            <p className="text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1">
-              <span>+18.4%</span>
-              <span className="text-zinc-500">vs last week</span>
+            <p className="text-[11px] font-semibold text-emerald-700 mt-0.5">+18.4% growth</p>
+          </div>
+        </div>
+
+        <div className="p-5 rounded-3xl bg-white border border-black/[0.06] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#666666]">This Month</span>
+            <div className="w-8 h-8 rounded-full bg-[#F5F5F5] flex items-center justify-center text-[#111111] shrink-0">
+              <Calendar className="w-4 h-4" />
+            </div>
+          </div>
+          <div>
+            <h2 className="text-2xl font-heading font-extrabold text-[#111111] truncate">
+              ₹{thisMonthSales.toLocaleString('en-IN')}
+            </h2>
+            <p className="text-[11px] text-[#666666] mt-0.5">
+              {thisMonthOrders.length || orders.length} order(s)
             </p>
           </div>
         </div>
 
-        {/* Total Orders */}
-        <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-3 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Total Orders</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+        <div className="p-5 rounded-3xl bg-white border border-black/[0.06] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#666666]">Total Orders</span>
+            <div className="w-8 h-8 rounded-full bg-[#F5F5F5] flex items-center justify-center text-[#111111] shrink-0">
               <ShoppingBag className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white">
-              {orders.length}
-            </h2>
-            <p className="text-[11px] text-indigo-400 font-semibold mt-1">
-              {pendingOrders.length} pending fulfillment
+            <h2 className="text-2xl font-heading font-extrabold text-[#111111]">{orders.length}</h2>
+            <p className="text-[11px] text-[#666666] mt-0.5">
+              <strong className="text-[#111111]">{pendingOrders.length}</strong> pending
             </p>
           </div>
         </div>
 
-        {/* Catalog Items */}
-        <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-3 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Active Products</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-              <Package className="w-4 h-4" />
+        <div className="p-5 rounded-3xl bg-white border border-black/[0.06] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#666666]">Active Customers</span>
+            <div className="w-8 h-8 rounded-full bg-[#F5F5F5] flex items-center justify-center text-[#111111] shrink-0">
+              <Users className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white">
-              {products.length}
+            <h2 className="text-2xl font-heading font-extrabold text-[#111111]">
+              {activeCustomers}
             </h2>
-            <p className="text-[11px] text-zinc-400 font-semibold mt-1">
-              Across {categories.length} categories
-            </p>
+            <p className="text-[11px] text-[#666666] mt-0.5">Unique buyers</p>
           </div>
         </div>
 
-        {/* Low Stock Alert */}
-        <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-3 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Inventory Status</span>
-            <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+        <div className="p-5 rounded-3xl bg-white border border-black/[0.06] space-y-3 sm:col-span-2 lg:col-span-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#666666]">Low Stock</span>
+            <div className="w-8 h-8 rounded-full bg-[#F5F5F5] flex items-center justify-center text-[#111111] shrink-0">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white">
+            <h2 className="text-2xl font-heading font-extrabold text-[#111111]">
               {lowStockProducts.length} Items
             </h2>
-            <p className="text-[11px] text-rose-400 font-semibold mt-1">
-              Require restock attention
+            <p className="text-[11px] font-semibold text-amber-700 mt-0.5">
+              {products.length} total SKUs
             </p>
           </div>
         </div>
-
       </div>
 
-      {/* Visual Analytics & Top Products */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Revenue Performance Chart Mockup (8 cols) */}
-        <div className="lg:col-span-8 p-6 sm:p-8 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-6">
+      {/* Interactive Recharts Analytics */}
+      <AnalyticsCharts orders={orders} products={products} categories={categories} />
+
+      {/* Inventory Watch + Recent Orders */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <div className="lg:col-span-4 p-6 rounded-3xl bg-white border border-black/[0.06] space-y-5 min-w-0">
           <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-black text-lg text-white">Revenue Performance (Weekly)</h3>
-              <p className="text-xs text-zinc-400">Real-time daily transaction breakdown</p>
-            </div>
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/20">
-              +24% Overall Trajectory
-            </span>
-          </div>
-
-          {/* Bar chart mockup */}
-          <div className="h-48 flex items-end gap-3 sm:gap-6 pt-6 border-b border-zinc-800 pb-2">
-            {[
-              { day: 'Mon', val: 45, label: '₹14,500' },
-              { day: 'Tue', val: 68, label: '₹22,000' },
-              { day: 'Wed', val: 52, label: '₹18,200' },
-              { day: 'Thu', val: 84, label: '₹31,400' },
-              { day: 'Fri', val: 95, label: '₹42,800' },
-              { day: 'Sat', val: 78, label: '₹28,600' },
-              { day: 'Sun', val: 90, label: '₹38,900' },
-            ].map((bar, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
-                <span className="text-[10px] text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                  {bar.label}
-                </span>
-                <div
-                  className="w-full bg-gradient-to-t from-indigo-600 to-indigo-400 group-hover:from-amber-500 group-hover:to-amber-400 rounded-xl transition-all duration-300"
-                  style={{ height: `${bar.val}%` }}
-                />
-                <span className="text-[11px] font-bold text-zinc-400">{bar.day}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between text-xs text-zinc-400 pt-2">
-            <span>Payment Gateway: <strong>Razorpay (Active)</strong></span>
-            <span>Fulfillment Partner: <strong>Shiprocket (Connected)</strong></span>
-          </div>
-        </div>
-
-        {/* Top Products / Low Stock (4 cols) */}
-        <div className="lg:col-span-4 p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-black text-base text-white">Inventory Watch</h3>
-            <Link href="/admin/products" className="text-xs text-indigo-400 hover:underline">
-              View All
+            <h3 className="font-heading font-bold text-base text-[#111111] flex items-center gap-2">
+              <Package className="w-4 h-4" />
+              <span>Inventory Watch</span>
+            </h3>
+            <Link
+              href="/admin/products"
+              className="text-xs font-semibold text-[#111111] hover:underline"
+            >
+              View all
             </Link>
           </div>
 
-          <div className="space-y-3 divide-y divide-zinc-800">
+          <div className="space-y-3 divide-y divide-black/[0.05]">
             {products.slice(0, 4).map((p) => (
               <div key={p.id} className="pt-3 first:pt-0 flex items-center gap-3">
                 <img
                   src={p.thumbnail}
                   alt={p.title}
-                  className="w-11 h-11 rounded-xl object-cover border border-zinc-800 shrink-0"
+                  className="w-11 h-11 rounded-2xl object-cover bg-[#F5F5F5] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-white truncate">{p.title}</p>
-                  <p className="text-[10px] text-zinc-400">
-                    SKU: {p.sku || 'N/A'} • ₹{p.price.toLocaleString('en-IN')}
+                  <p className="text-xs font-semibold text-[#111111] truncate">{p.title}</p>
+                  <p className="text-[10px] text-[#777777]">
+                    {p.sku || 'N/A'} · ₹{p.price.toLocaleString('en-IN')}
                   </p>
                 </div>
-                <div className="text-right">
-                  <span className={`text-xs font-bold ${p.stock <= 20 ? 'text-amber-400' : 'text-emerald-400'}`}>
-                    {p.stock} in stock
-                  </span>
-                </div>
+                <span
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 ${
+                    p.stock <= 20
+                      ? 'bg-amber-50 text-amber-700'
+                      : 'bg-[#F5F5F5] text-[#111111]'
+                  }`}
+                >
+                  {p.stock} left
+                </span>
               </div>
             ))}
           </div>
         </div>
 
-      </div>
-
-      {/* Recent Orders Table */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-black text-lg text-white">Recent Customer Orders</h3>
-            <p className="text-xs text-zinc-400">Live order stream awaiting processing & shipment</p>
+        {/* Recent Orders Table */}
+        <div className="lg:col-span-8 rounded-3xl bg-white border border-black/[0.06] overflow-hidden min-w-0">
+          <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06]">
+            <div>
+              <h3 className="font-heading font-bold text-base sm:text-lg text-[#111111]">
+                Recent Orders
+              </h3>
+              <p className="text-xs text-[#666666]">Latest purchases awaiting fulfillment</p>
+            </div>
+            <Link
+              href="/admin/orders"
+              className="px-4 py-2 rounded-full bg-[#F5F5F5] hover:bg-[#EAEAEA] text-xs font-semibold text-[#111111] inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>Manage</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
-          <Link
-            href="/admin/orders"
-            className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white transition-colors flex items-center gap-1.5"
-          >
-            <span>Manage Orders</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-zinc-300">
-            <thead className="bg-zinc-950/60 uppercase text-[10px] font-bold tracking-wider text-zinc-400">
-              <tr>
-                <th className="py-3 px-4 rounded-l-xl">Order ID</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Items</th>
-                <th className="py-3 px-4">Total Amount</th>
-                <th className="py-3 px-4">Payment</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 rounded-r-xl text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/80">
-              {orders.map((order) => {
-                const statusBadge: Record<string, string> = {
-                  delivered: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-                  processing: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                  pending: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-                  shipped: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
-                }
-
-                return (
-                  <tr key={order.id} className="hover:bg-zinc-800/50 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-white">{order.order_number}</td>
-                    <td className="py-3.5 px-4">
-                      <p className="font-semibold text-white">{order.customer_name}</p>
-                      <p className="text-[10px] text-zinc-500">{order.customer_email}</p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs min-w-[600px]">
+              <thead className="bg-[#F8F9FA] uppercase text-[10px] font-bold tracking-wider text-[#777777] border-b border-black/[0.05]">
+                <tr>
+                  <th className="py-3.5 px-5">Order ID</th>
+                  <th className="py-3.5 px-4">Customer</th>
+                  <th className="py-3.5 px-4">Total</th>
+                  <th className="py-3.5 px-4">Payment</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-black/[0.05]">
+                {orders.map((order) => (
+                  <tr key={order.id} className="hover:bg-[#F8F9FA] transition-colors">
+                    <td className="py-4 px-5 font-bold text-[#111111] whitespace-nowrap">
+                      {order.order_number}
                     </td>
-                    <td className="py-3.5 px-4">{order.items?.length || 1} item(s)</td>
-                    <td className="py-3.5 px-4 font-bold text-white">
+                    <td className="py-4 px-4">
+                      <p className="font-semibold text-[#111111] whitespace-nowrap">
+                        {order.customer_name}
+                      </p>
+                      <p className="text-[11px] text-[#777777] truncate max-w-[180px]">
+                        {order.customer_email}
+                      </p>
+                    </td>
+                    <td className="py-4 px-4 font-bold text-[#111111] whitespace-nowrap">
                       ₹{order.total_amount.toLocaleString('en-IN')}
                     </td>
-                    <td className="py-3.5 px-4 uppercase text-[10px] font-bold">
+                    <td className="py-4 px-4 uppercase text-[10px] font-bold text-[#666666]">
                       {order.payment_method}
                     </td>
-                    <td className="py-3.5 px-4">
-                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${statusBadge[order.status] || 'bg-zinc-800 text-zinc-400'}`}>
+                    <td className="py-4 px-4">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[10px] font-semibold capitalize border ${
+                          statusBadge[order.status] ||
+                          'bg-[#F5F5F5] text-[#444444] border-black/[0.08]'
+                        }`}
+                      >
                         {order.status}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-4 px-5 text-right whitespace-nowrap">
                       <Link
                         href="/admin/orders"
-                        className="text-xs font-bold text-indigo-400 hover:text-indigo-300"
+                        className="text-xs font-semibold text-[#111111] hover:underline"
                       >
-                        Update &rarr;
+                        Update →
                       </Link>
                     </td>
                   </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

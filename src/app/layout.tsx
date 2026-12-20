@@ -1,25 +1,26 @@
 import type { Metadata } from 'next'
-import { Poppins, Inter } from 'next/font/google'
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import { StoreProvider } from '@/context/store-context'
 import { StorefrontShell } from '@/components/layout/storefront-shell'
 
-const poppins = Poppins({
-  variable: '--font-poppins',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  display: 'swap',
-})
-
 const inter = Inter({
   variable: '--font-inter',
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+})
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: '--font-plus-jakarta',
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
   display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'ZOCART | Next-Gen E-Commerce Storefront & Admin Portal',
-  description: 'Shop cutting-edge gadgets, luxury timepieces, sneakers and urban fashion with instant dispatch and secure payments.',
+  title: 'ZOCART — Modern Multi-Category Store',
+  description: 'Discover thoughtfully curated electronics, fashion, footwear, home essentials, beauty, and accessories with fast delivery and secure checkout.',
 }
 
 export default function RootLayout({
@@ -30,9 +31,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${plusJakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
+      <body className="min-h-full flex flex-col font-sans bg-white text-[#111111]">
         <StoreProvider>
           <StorefrontShell>{children}</StorefrontShell>
         </StoreProvider>
